@@ -171,50 +171,6 @@
         .close { color: white; }
 
 
-        /* Filter Panel Styles - move container instead of panel */
-        .filter-panel-container {
-            position: absolute;
-            top: 0vh;
-            right: 62px;
-            z-index: 1180;
-            transition: transform 0.28s cubic-bezier(.2,.8,.2,1);
-            transform: translateY(0);
-        }
-
-        /* closed state: move container up so only header is visible */
-        .filter-panel-container.closed {
-            transform: translateY(calc(-100% + 30px));
-        }
-
-        .filter-panel {
-            width: 200px;
-            background: rgba(0,0,0,0.4);
-            border-radius: 0 0 6px 6px;
-            overflow: hidden;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
-            border: 1px solid rgba(255,255,255,0.06);
-        }
-
-        .filter-header {
-            height: 30px; display:flex; align-items:center; justify-content:center; cursor:pointer;
-            color: white; font-size:0.9em; background: rgba(0,0,0,0.4); padding: 0 10px; border-bottom: 1px solid rgba(255,255,255,0.06);
-        }
-        .filter-header:hover { background: rgba(255,255,255,0.03); }
-        .filter-toggle { display:flex; align-items:center; gap:8px; }
-        .filter-arrow { color:white; font-size:0.8em; transition: transform .25s ease-in-out; display:inline-block;}
-
-        /* rotate arrows when panel is closed */
-        .filter-panel-container:not(.closed) .filter-arrow { transform: rotate(180deg); }
-
-        .filter-content { padding:10px; }
-
-        .filter-slider-wrapper { margin-bottom:15px; }
-        .filter-slider-label { color:white; font-size:0.8em; margin-bottom:5px; display:block; }
-        .dual-slider { position:relative; width:100%; height:4px; background:#444; border-radius:2px; }
-        .dual-slider-track { position:absolute; height:4px; background:#444; border-radius:2px; width:100%; top:50%; transform:translateY(-50%); }
-        .dual-slider-range { position:absolute; height:4px; background:#888; border-radius:2px; z-index:1; }
-        .dual-slider-thumb { position:absolute; width:14px; height:14px; border-radius:50%; background:white; cursor:pointer; top:50%; transform:translate(-50%,-50%); z-index:2; box-shadow:0 0 2px rgba(0,0,0,0.5); }
-
         /*Set up the option for line breaks*/
         .data-option span {
             flex: 1 1 auto;
@@ -254,7 +210,7 @@
         }
 
         /* make sure map controls and modal don't get hidden by body overflow */
-        #map-container, .map-controls, .filter-panel-container, .modal { pointer-events: auto; }
+        #map-container, .map-controls, .modal { pointer-events: auto; }
     </style>
 </head>
 
@@ -263,22 +219,6 @@
     <div id="top-bar">
         <div id="title-text">Kenyan River Suitability - Master Thesis by Luis Rother</div>
         <div id="top-buttons">
-            <div class="top-btn" onclick="zoomToCA()" data-toggle="tooltip" title="Zoom to C. America">
-                <i class="far fa-fw fa-map"></i>
-                <span>C. America</span>
-            </div>
-            <div class="top-btn" onclick="zoomToWA()" data-toggle="tooltip" title="Zoom to W. Africa">
-                <i class="far fa-fw fa-map"></i>
-                <span>W. Africa</span>
-            </div>
-            <div class="top-btn" onclick="zoomToRegions()" data-toggle="tooltip" title="Zoom to Both Regions">
-                <i class="far fa-fw fa-map"></i>
-                <span>Both Regions</span>
-            </div>
-            <div class="top-btn" data-toggle="tooltip" title="Reset Filters">
-                <i class="fas fa-chart-bar"></i>
-                <span>Reset Filters</span>
-            </div>
             <div class="top-btn" data-toggle="modal" data-target="#info-modal" data-toggle="tooltip" title="About this Map">
                 <i class="fa fa-fw fa-info-circle"></i>
                 <span>About this Map</span>
@@ -412,55 +352,6 @@
                     </div>
                 </div>
             </div>
-            <div class="filter-panel-container closed" id="filterPanelContainer">
-                <div class="filter-panel">
-                    <div class="filter-content">
-                        <div class="filter-slider-wrapper">
-                            <label class="filter-slider-label">Parameter 1</label>
-                            <div class="dual-slider" id="slider1">
-                                <div class="dual-slider-track"></div>
-                                <div class="dual-slider-range" id="range1"></div>
-                                <div class="dual-slider-thumb" id="min1" style="left: 20%"></div>
-                                <div class="dual-slider-thumb" id="max1" style="left: 80%"></div>
-                            </div>
-                        </div>
-                        <div class="filter-slider-wrapper">
-                            <label class="filter-slider-label">Parameter 2</label>
-                            <div class="dual-slider" id="slider2">
-                                <div class="dual-slider-track"></div>
-                                <div class="dual-slider-range" id="range2"></div>
-                                <div class="dual-slider-thumb" id="min2" style="left: 20%"></div>
-                                <div class="dual-slider-thumb" id="max2" style="left: 80%"></div>
-                            </div>
-                        </div>
-                        <div class="filter-slider-wrapper">
-                            <label class="filter-slider-label">Parameter 3</label>
-                            <div class="dual-slider" id="slider3">
-                                <div class="dual-slider-track"></div>
-                                <div class="dual-slider-range" id="range3"></div>
-                                <div class="dual-slider-thumb" id="min3" style="left: 20%"></div>
-                                <div class="dual-slider-thumb" id="max3" style="left: 80%"></div>
-                            </div>
-                        </div>
-                        <div class="filter-slider-wrapper">
-                            <label class="filter-slider-label">Parameter 4</label>
-                            <div class="dual-slider" id="slider4">
-                                <div class="dual-slider-track"></div>
-                                <div class="dual-slider-range" id="range4"></div>
-                                <div class="dual-slider-thumb" id="min4" style="left: 20%"></div>
-                                <div class="dual-slider-thumb" id="max4" style="left: 80%"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="filter-header" onclick="toggleFilterPanel()">
-                        <div class="filter-toggle">
-                            <i class="fas fa-chevron-down filter-arrow" id="leftArrow"></i>
-                            <span id="filterText">Filters</span>
-                            <i class="fas fa-chevron-down filter-arrow" id="rightArrow"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -542,11 +433,7 @@
             document.getElementById('chkDeprivation').checked = false;
             addRiversLayer(); // Layer direkt laden
         });
-
-        // Zoom functions
-        function zoomToCA() { map.setView([15, -85], 5); }
-        function zoomToWA() { map.setView([10, 0], 4); }
-        function zoomToRegions() { map.setView([10, -40], 3); }
+        
 
         // Basemap functions
         function toggleBasemapSelector() {
@@ -764,14 +651,6 @@
                         opacity: 1
                     },
                     onEachFeature: function(feature, layer) {
-                        if (feature.properties) {
-                            let popupContent = '<div>';
-                            for (let key in feature.properties) {
-                                popupContent += `<strong>${key}:</strong> ${feature.properties[key]}<br>`;
-                            }
-                            popupContent += '</div>';
-                            layer.bindPopup(popupContent);
-                        }
                         layer.on('click', () => showSegmentStats(feature.properties));
                     }
                 }).addTo(map);
@@ -1172,7 +1051,7 @@
                 line: { color: 'rgba(255,255,255,0.6)' },
                 marker: { color: '#2b83ba', size: 8 }
             };
-            const ly = layout('', 'Depth (cm)', 330);
+            const ly = layout('', 'Depth (cm)', 350);
             ly.xaxis.side = 'top';                             //places axis labels and numbers above the chart
             ly.xaxis.title.text = 'Sand (g/kg)';
             ly.xaxis.range = [0, Math.max(...vals) * 1.35];
@@ -1229,66 +1108,6 @@
             }
         });
 
-        // Filter panel toggle - now moves the container
-        function toggleFilterPanel() {
-            const container = document.getElementById('filterPanelContainer');
-            const text = document.getElementById('filterText');
-
-            if (container.classList.contains('closed')) {
-                // Container was closed -> open it
-                container.classList.remove('closed');
-                text.textContent = 'Close Filters';
-            } else {
-                // Container was open -> close it, leaving only header visible
-                container.classList.add('closed');
-                text.textContent = 'Filters';
-            }
-        }
-
-        // Dual slider functionality
-        function initDualSlider(sliderId, minId, maxId, rangeId) {
-            const slider = document.getElementById(sliderId);
-            const minThumb = document.getElementById(minId);
-            const maxThumb = document.getElementById(maxId);
-            const range = document.getElementById(rangeId);
-
-            let minPercent = parseFloat(minThumb.style.left);
-            let maxPercent = parseFloat(maxThumb.style.left);
-            let isMinDragging = false;
-            let isMaxDragging = false;
-
-            function updateRange() {
-                if (maxPercent < minPercent) {
-                    [minPercent, maxPercent] = [maxPercent, minPercent];
-                    [minThumb.style.left, maxThumb.style.left] = [maxThumb.style.left, minThumb.style.left];
-                }
-                range.style.left = minPercent + '%';
-                range.style.width = (maxPercent - minPercent) + '%';
-            }
-
-            minThumb.addEventListener('mousedown', (e) => { isMinDragging = true; e.preventDefault(); });
-            maxThumb.addEventListener('mousedown', (e) => { isMaxDragging = true; e.preventDefault(); });
-
-            document.addEventListener('mousemove', (e) => {
-                if (!isMinDragging && !isMaxDragging) return;
-                const rect = slider.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const percent = Math.max(0, Math.min(100, (x / rect.width) * 100));
-                if (isMinDragging) { minPercent = percent; minThumb.style.left = percent + '%'; updateRange(); }
-                if (isMaxDragging) { maxPercent = percent; maxThumb.style.left = percent + '%'; updateRange(); }
-            });
-
-            document.addEventListener('mouseup', () => { isMinDragging = false; isMaxDragging = false; });
-            updateRange();
-        }
-
-        // Initialize all dual sliders
-        document.addEventListener('DOMContentLoaded', function() {
-            initDualSlider('slider1', 'min1', 'max1', 'range1');
-            initDualSlider('slider2', 'min2', 'max2', 'range2');
-            initDualSlider('slider3', 'min3', 'max3', 'range3');
-            initDualSlider('slider4', 'min4', 'max4', 'range4');
-        });
     </script>
 </body>
 </html>
