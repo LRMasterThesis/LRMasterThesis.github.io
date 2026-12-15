@@ -1118,11 +1118,17 @@
         }
 
         function scores(p) {
-            const keys = Object.keys(SCORES).reverse();
+            const keys = Object.keys(SCORES);
+            const ly = layout('Score', '');
+            ly.xaxis.tickangle = -45;   //Angle Score Names
+            ly.height = 196;
+            ly.margin.b = 80;    
             plot('chartScores', [{
-                type: 'bar', orientation: 'h', x: keys.map(k => p[k]), y: keys.map(k => SCORES[k]),
+                type: 'bar',
+                x: keys.map(k => p[k]),
+                y: keys.map(k => SCORES[k]),
                 marker: { color: '#abdda4' }
-            }], layout('Score', ''));
+            }], ly);
         }
 
         function monthly(id, p, d, pct) {
@@ -1155,15 +1161,24 @@
         }
 
         function sand(d) {
+            const vals = SAND.map(s => d[s[0]]);
             const trace = {
-                type: 'bar', orientation: 'h',
-                y: SAND.map(s => (s[1] + s[2]) / 2), x: SAND.map(s => d[s[0]]),
-                width: SAND.map(s => s[2] - s[1]), marker: { color: '#2b83ba' },
-                text: SAND.map(s => Math.round(d[s[0]])), textposition: 'auto', textfont: { color: 'white', size: 10 }
+                type: 'scatter', mode: 'lines+markers+text',
+                x: vals,
+                y: SAND.map(s => (s[1] + s[2]) / 2),
+                text: vals.map(v => Math.round(v)),
+                textposition: 'middle right',
+                textfont: { color: 'white', size: 10 },
+                line: { color: 'rgba(255,255,255,0.6)' },
+                marker: { color: '#2b83ba', size: 8 }
             };
-            const ly = layout('Sand (g/kg)', 'Depth (cm)', 196);
+            const ly = layout('', 'Depth (cm)', 196);
+            ly.xaxis.side = 'top';                             //places axis labels and numbers above the chart
+            ly.xaxis.title.text = 'Sand (g/kg)';
+            ly.xaxis.range = [0, Math.max(...vals) * 1.35];
             ly.yaxis.range = [205, -5];
             ly.yaxis.tickvals = [0, 15, 30, 60, 100, 200];
+            ly.margin.t = 30;
             const mean = d['Sand_Content_mean_g/kg'];
             ly.shapes = [{ type: 'line', x0: mean, x1: mean, yref: 'paper', y0: 0, y1: 1, line: { color: '#fdae61', dash: 'dash' } }];
             plot('chartSand', [trace], ly);
