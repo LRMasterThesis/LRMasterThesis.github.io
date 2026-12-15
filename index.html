@@ -1071,7 +1071,7 @@
         const SCORES = {
             score_velocity: 'Velocity', score_width: 'Width', score_cv: 'Flow variability (CV)',
             score_months: 'Pump-usable months', score_sand: 'Sand content', score_aridity: 'Aridity',
-            score_agri: 'Cropland', score_pop_density: 'Population density', score_slope: 'Terrain slope',
+            score_agri: 'Rainfed Cropland', score_pop_density: 'Population density', score_slope: 'Terrain slope',
             score_water_dep: 'Water deprivation'
         };
         const SAND = [
@@ -1186,8 +1186,8 @@
 
         async function showSegmentStats(p) {
             if (!p) return;
-            big('valIrrigation', fmt(p.irrigation_index) + '%');
-            big('valDrinking', fmt(p.drinking_water_index) + '%');
+            big('valIrrigation', fmt(p.irrigation_index) + ' %');
+            big('valDrinking', fmt(p.drinking_water_index) + ' %');
             scores(p);
 
             const d = await getRow(p.Reach_ID);
