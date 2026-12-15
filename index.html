@@ -320,7 +320,7 @@
             <div class="chart-card"><div class="chart-title">Annual Depth (m)</div><div id="chartDepthAnnual"></div></div>
 
             <!-- Sand Content -->
-            <div class="chart-card full-width" style="grid-row: span 2;"><div class="chart-title">Sand Content (g/kg) by Depth</div><div id="chartSand"></div></div>
+            <div class="chart-card" style="grid-row: span 3;"><div class="chart-title">Sand Content (g/kg) by Depth</div><div id="chartSand"></div></div>
 
             <!-- Cropland -->
             <div class="stat-card"><div class="stat-value" id="valCropland">–</div><div class="stat-label">Cropland fraction<br>(within 1 km radius, %)</div></div>
@@ -1120,13 +1120,13 @@
         function scores(p) {
             const keys = Object.keys(SCORES);
             const ly = layout('Score', '');
-            ly.xaxis.tickangle = -45;   //Angle Score Names
+            ly.xaxis.tickangle = -45;   // schiefe Namen, damit sie nicht überlappen
             ly.height = 196;
-            ly.margin.b = 80;    
+            ly.margin.b = 80;
             plot('chartScores', [{
                 type: 'bar',
-                x: keys.map(k => p[k]),
-                y: keys.map(k => SCORES[k]),
+                x: keys.map(k => SCORES[k]),   // Namen -> x-Achse (unter den Balken)
+                y: keys.map(k => p[k]),        // Werte -> y-Achse (Balkenhöhen)
                 marker: { color: '#abdda4' }
             }], ly);
         }
@@ -1172,7 +1172,7 @@
                 line: { color: 'rgba(255,255,255,0.6)' },
                 marker: { color: '#2b83ba', size: 8 }
             };
-            const ly = layout('', 'Depth (cm)', 196);
+            const ly = layout('', 'Depth (cm)', 330);
             ly.xaxis.side = 'top';                             //places axis labels and numbers above the chart
             ly.xaxis.title.text = 'Sand (g/kg)';
             ly.xaxis.range = [0, Math.max(...vals) * 1.35];
