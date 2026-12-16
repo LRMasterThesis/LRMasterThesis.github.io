@@ -222,12 +222,13 @@
     <div id="top-bar">
         <div id="title-text">Kenyan River Suitability - Master Thesis by Luis Rother</div>
         <div id="top-buttons">
+            <div class="top-btn" onclick="colorRivers('drinking_water_index')"><span>Colour: Drinking Water</span></div>
+            <div class="top-btn" onclick="colorRivers('irrigation_index')"><span>Colour: Irrigation</span></div>   
             <div class="top-btn" data-toggle="modal" data-target="#info-modal" data-toggle="tooltip" title="About this Map">
                 <i class="fa fa-fw fa-info-circle"></i>
                 <span>About this Map</span>
             </div>
-            <div class="top-btn" onclick="colorRivers('drinking_water_index')"><span>Colour: Drinking Water</span></div>
-            <div class="top-btn" onclick="colorRivers('irrigation_index')"><span>Colour: Irrigation</span></div>   
+            
         </div>
     </div>
 
@@ -676,7 +677,7 @@
 
         function riverColor(p) {
             if (!riverField) return '#2c2bcf';               // Standard blue, unless an index is selected
-            const t = (0.85 - p[riverField]) / 0.60;             // 0.85 -> 0 (dark blue), 0.25 -> 1 (dark red)
+            const t = (85 - p[riverField]) / 60;             // 0.85 -> 0 (dark blue), 0.25 -> 1 (dark red)
             return d3.interpolateTurbo(Math.min(Math.max(t, 0), 1));      //d3 funnction to interpolate colour
         }
         function colorRivers(f) {
