@@ -135,6 +135,51 @@
         #map-container { width: 67%; position: relative; }
         #map { height: 100%; width: 100%; }
 
+        /* Map legend */
+        .map-legend {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 8px 10px;
+            border-radius: 5px;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+            max-height: 60vh;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+
+        .legend-entry + .legend-entry {
+            border-top: 1px solid #ccc;
+            margin-top: 8px;
+            padding-top: 8px;
+        }
+
+        .legend-title {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .legend-gradient {
+            width: 180px;
+            height: 12px;
+        }
+
+        .legend-labels {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .legend-swatch-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-swatch {
+            width: 12px;
+            height: 12px;
+            border: 1px solid #777;
+            flex: 0 0 12px;
+        }
+        
         /* Map controls - Basemap selector */
         .map-controls { position: absolute; top: 10px; right: 10px; z-index: 1190; display:flex; flex-direction: column; gap:8px; }
 
@@ -410,6 +455,137 @@
         let sandOpacity = 100;
         let elevationOpacity = 100;
 
+        // Legend control
+        let legendControl;
+
+        const legendLayers = [
+            {
+                checkbox: 'chkAridity',
+                title: 'Aridity Index',
+                type: 'gradient',
+                colors: ['#d7191c', '#fdae61', '#ffffbf', '#abdda4', '#2b83ba'],
+                labels: ['0.08', '1.51']
+            },
+            {
+                checkbox: 'chkCropland',
+                title: 'Cropland',
+                type: 'categories',
+                items: [
+                    ['10', '#07cc31'],
+                    ['11', '#008615'],
+                    ['12', '#00620f'],
+                    ['20', '#007c86']
+                ]
+            },
+            {
+                checkbox: 'chkPopulation',
+                title: 'Population',
+                type: 'gradient',
+                colors: ['#fcfdbf', '#fbb61a', '#ed6925', '#cf4446', '#a52c60',
+                         '#781c6d', '#4a0c6b', '#1b0c41', '#000004'],
+                labels: ['0', '100']
+            },
+            {
+                checkbox: 'chkDeprivation',
+                title: 'Drinking Water Deprivation',
+                type: 'categories',
+                items: [
+                    ['0.1–0.2', '#fff5f0'],
+                    ['0.2–0.3', '#fdccb8'],
+                    ['0.3–0.4', '#fc8f6f'],
+                    ['0.4–0.5', '#f44d38'],
+                    ['0.5–0.6', '#c5161c'],
+                    ['0.6–0.7', '#67000d'],
+                    ['No data', '#cccccc']
+                ]
+            },
+            {
+                checkbox: 'chkSand',
+                title: 'Sand Content (g/kg)',
+                type: 'gradient',
+                colors: ['#fff5eb', '#fdbc85', '#e9661a', '#7f2704'],
+                labels: ['33', '807']
+            },
+            {
+                checkbox: 'chkElevation',
+                title: 'Elevation',
+                type: 'gradient',
+                colors: ['#011959', '#114360', '#226061', '#4d734d', '#828232',
+                         '#bf9035', '#f19d6b', '#fdb4b4', '#faccfa'],
+                labels: ['Low', 'High']
+            }
+        ];
+
+        function updateLegend() {
+            const container = legendControl.getContainer();
+            container.replaceChildren();
+        
+            const visibleEntries = legendLayers.filter(layer =>
+                document.getElementById(layer.checkbox).checked
+            );
+
+            if (
+                document.getElementById('chkRivers').checked &&
+                riverField !== null
+            ) {
+                const riverColors = Array.from({ length: 11 }, (_, i) =>  //creates the 11 colours shown in the legend
+                    `${d3.interpolateTurbo(i / 10)} ${i * 10}%`
+                );
+        
+                visibleEntries.push({
+                    title: 'River Suitability Index',
+                    type: 'gradient',
+                    colors: riverColors,
+                    labels: ['82', '26']
+                });
+            }
+
+            for (const layer of visibleEntries) {
+                const entry = document.createElement('div');
+                entry.className = 'legend-entry';
+
+                const title = document.createElement('div');
+                title.className = 'legend-title';
+                title.textContent = layer.title;
+                entry.appendChild(title);
+
+                if (layer.type === 'gradient') {
+                    const bar = document.createElement('div');
+                    bar.className = 'legend-gradient';
+                    bar.style.background = `linear-gradient(to right, ${layer.colors.join(', ')})`;
+                    entry.appendChild(bar);
+
+                    const labels = document.createElement('div');
+                    labels.className = 'legend-labels';
+                    labels.textContent = '';
+                    const left = document.createElement('span');
+                    left.textContent = layer.labels[0];
+                    const right = document.createElement('span');
+                    right.textContent = layer.labels[1];
+                    labels.append(left, right);
+                    entry.appendChild(labels);
+                } else {
+                    for (const [label, color] of layer.items) {
+                        const row = document.createElement('div');
+                        row.className = 'legend-swatch-row';
+
+                        const swatch = document.createElement('span');
+                        swatch.className = 'legend-swatch';
+                        swatch.style.backgroundColor = color;
+
+                        const text = document.createElement('span');
+                        text.textContent = label;
+                        row.append(swatch, text);
+                        entry.appendChild(row);
+                    }
+                }
+
+                container.appendChild(entry);
+            }
+
+            container.style.display = visibleEntries.length ? '' : 'none';
+        }
+        
         // Initialize the map when the page loads
         document.addEventListener('DOMContentLoaded', function() {
             // Hide loader
@@ -431,6 +607,16 @@
                 attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
             });
 
+            // Add Leaflet Legend control
+            legendControl = L.control({ position: 'bottomright' });
+            legendControl.onAdd = () => L.DomUtil.create('div', 'map-legend');
+            legendControl.addTo(map);
+
+            document.getElementById('dataOptions')
+                .addEventListener('change', updateLegend);
+
+            updateLegend();
+            
             // Initialize any UI state for checkboxes
             document.getElementById('chkAridity').checked = false;
             document.getElementById('chkCropland').checked = false;
@@ -439,7 +625,6 @@
             document.getElementById('chkDeprivation').checked = false;
             addRiversLayer(); // Layer direkt laden
         });
-        
 
         // Basemap functions
         function toggleBasemapSelector() {
@@ -682,7 +867,13 @@
         }
         function colorRivers(f) {
             riverField = (riverField === f) ? null : f;      // erneuter Klick auf denselben Knopf = zurücksetzen
-            if (dataLayerRivers) dataLayerRivers.setStyle(feature => ({ color: riverColor(feature.properties), weight: 2 }));
+            if (dataLayerRivers) {
+                dataLayerRivers.setStyle(feature => ({
+                    color: riverColor(feature.properties),
+                    weight: 2
+                }));
+            }
+            updateLegend();
         }
         
 
