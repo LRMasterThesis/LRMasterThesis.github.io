@@ -23,6 +23,9 @@
     <script src="https://unpkg.com/georaster@1.5.5/dist/georaster.browser.bundle.min.js"></script>
     <script src="https://unpkg.com/georaster-layer-for-leaflet@4.1.2/dist/georaster-layer-for-leaflet.min.js"></script>
 
+    (!-- D3 library that includes the colour interpolation function and colour scales e.g. turbo -->
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    
     <!-- Plotly for showing the statistics diagrams on the left side of the screen-->
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 
@@ -222,6 +225,8 @@
             <div class="top-btn" data-toggle="modal" data-target="#info-modal" data-toggle="tooltip" title="About this Map">
                 <i class="fa fa-fw fa-info-circle"></i>
                 <span>About this Map</span>
+            <div class="top-btn" onclick="colorRivers('drinking_water_index')"><span>Colour: Drinking Water</span></div>
+            <div class="top-btn" onclick="colorRivers('irrigation_index')"><span>Colour: Irrigation</span></div>
             </div>
         </div>
     </div>
@@ -487,7 +492,7 @@
                 if (chk.checked) addElevationLayer(); else removeElevationLayer();
             }
         }
-
+        
         // Update layer opacity based on slider value
         function updateLayerOpacity(layerId, value) {
             const opacity = value / 100;
@@ -645,11 +650,7 @@
                 console.log('GeoJSON parsed successfully');
                 
                 dataLayerRivers = L.geoJSON(geojsonData, {
-                    style: {
-                        color: '#2c2bcf',
-                        weight: 2,
-                        opacity: 1
-                    },
+                    style: feature => ({ color: riverColor(feature.properties), weight: 2, opacity: 1 }),   //calls funtcion to interpolate colous
                     onEachFeature: function(feature, layer) {
                         layer.on('click', () => showSegmentStats(feature.properties));
                     }
@@ -670,6 +671,19 @@
             dataLayerRivers = null;
         }
 
+        //Change river colour based on selected suitability index
+        let riverField = null;
+
+        function riverColor(p) {
+            if (!riverField) return '#2c2bcf';               // Standard blue, unless an index is selected
+            const t = (0.85 - p[riverField]) / 0.60;             // 0.85 -> 0 (dark blue), 0.25 -> 1 (dark red)
+            return d3.interpolateTurbo(Math.min(Math.max(t, 0), 1));      //d3 funnction to interpolate colour
+        }
+        function colorRivers(f) {
+            riverField = (riverField === f) ? null : f;      // erneuter Klick auf denselben Knopf = zurücksetzen
+            if (dataLayerRivers) dataLayerRivers.setStyle(feature => ({ color: riverColor(feature.properties), weight: 2 }));
+        }
+        
 
         //Load Population layer
         async function addPopulationLayer() {
