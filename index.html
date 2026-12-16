@@ -179,6 +179,12 @@
             border: 1px solid #777;
             flex: 0 0 12px;
         }
+
+        .legend-source {
+            margin-top: 4px;
+            color: #555;
+            font-size: 11px;
+        }
         
         /* Map controls - Basemap selector */
         .map-controls { position: absolute; top: 10px; right: 10px; z-index: 1190; display:flex; flex-direction: column; gap:8px; }
@@ -461,58 +467,63 @@
         const legendLayers = [
             {
                 checkbox: 'chkAridity',
-                title: 'Aridity Index',
+                title: 'UNEP Aridity Index',
+                source: 'Source: Zomer & Trabucco (2025)',
                 type: 'gradient',
                 colors: ['#d7191c', '#fdae61', '#ffffbf', '#abdda4', '#2b83ba'],
                 labels: ['0.08', '1.51']
             },
             {
                 checkbox: 'chkCropland',
-                title: 'Cropland',
+                title: 'Land Cover Classification',
+                source: 'Source: Copernicus Climate Change Service',
                 type: 'categories',
                 items: [
-                    ['10', '#07cc31'],
-                    ['11', '#008615'],
-                    ['12', '#00620f'],
-                    ['20', '#007c86']
+                    ['Cropland, rainfed: Undefined cover', '#07cc31'],
+                    ['Cropland, rainfed: Herbaceous cover', '#008615'],
+                    ['Cropland, rainfed: Tree or shrub cover', '#00620f'],
+                    ['Cropland, irrigated or post-flooding', '#007c86']
                 ]
             },
             {
                 checkbox: 'chkPopulation',
-                title: 'Population',
+                title: 'Estimated Population per 100x100m',
+                source: 'Source: Gadiaga et al. (2021)',
                 type: 'gradient',
                 colors: ['#fcfdbf', '#fbb61a', '#ed6925', '#cf4446', '#a52c60',
                          '#781c6d', '#4a0c6b', '#1b0c41', '#000004'],
-                labels: ['0', '100']
+                labels: ['0', '≥ 100']
             },
             {
                 checkbox: 'chkDeprivation',
-                title: 'Drinking Water Deprivation',
+                title: 'Drinking Water Deprivation Rate in 2020<br>(% of population deprived)',
+                source: 'Source: World Bank Group',
                 type: 'categories',
                 items: [
-                    ['0.1–0.2', '#fff5f0'],
-                    ['0.2–0.3', '#fdccb8'],
-                    ['0.3–0.4', '#fc8f6f'],
-                    ['0.4–0.5', '#f44d38'],
-                    ['0.5–0.6', '#c5161c'],
-                    ['0.6–0.7', '#67000d'],
-                    ['No data', '#cccccc']
+                    ['10-20', '#fff5f0'],
+                    ['20-30', '#fdccb8'],
+                    ['30-40', '#fc8f6f'],
+                    ['40-50', '#f44d38'],
+                    ['50-60', '#c5161c'],
+                    ['60-70', '#67000d'],
                 ]
             },
             {
                 checkbox: 'chkSand',
-                title: 'Sand Content (g/kg)',
+                title: 'Mean sand content in fine earth<br>fraction of soil (g/kg)',
+                source: 'Source: SoilGRIDS',
                 type: 'gradient',
                 colors: ['#fff5eb', '#fdbc85', '#e9661a', '#7f2704'],
-                labels: ['33', '807']
+                labels: ['30', '813']
             },
             {
                 checkbox: 'chkElevation',
-                title: 'Elevation',
+                title: 'Elevation (m a.s.l.)',
+                source: 'Source: ©DLR e.V. (2010-2014)',
                 type: 'gradient',
                 colors: ['#011959', '#114360', '#226061', '#4d734d', '#828232',
                          '#bf9035', '#f19d6b', '#fdb4b4', '#faccfa'],
-                labels: ['Low', 'High']
+                labels: ['0', '≥ 4.000']
             }
         ];
 
@@ -529,14 +540,15 @@
                 riverField !== null
             ) {
                 const riverColors = Array.from({ length: 11 }, (_, i) =>  //creates the 11 colours shown in the legend
-                    `${d3.interpolateTurbo(i / 10)} ${i * 10}%`
+                    `${d3.interpolateTurbo(1-i / 10)} ${i * 10}%`
                 );
         
                 visibleEntries.push({
-                    title: 'River Suitability Index',
+                    title: 'River Suitability Index (%)',
                     type: 'gradient',
                     colors: riverColors,
-                    labels: ['82', '26']
+                    labels: ['26', '82']
+                    source: 'Akpoti et al. (2024)'
                 });
             }
 
@@ -579,7 +591,13 @@
                         entry.appendChild(row);
                     }
                 }
-
+                if (layer.source) {
+                    const source = document.createElement('div');
+                    source.className = 'legend-source';
+                    source.textContent = layer.source;
+                    entry.appendChild(source);
+                }
+                
                 container.appendChild(entry);
             }
 
@@ -1035,10 +1053,10 @@
 
                         // Color stops for linear interpolation
                         const stops = [
-                            { value: 33,  color: [255, 245, 235] },  // #fff5eb
+                            { value: 30,  color: [255, 245, 235] },  // #fff5eb
                             { value: 291, color: [253, 188, 133] },  // #fdbc85
                             { value: 549, color: [233, 102, 26] },   // #e9661a
-                            { value: 807, color: [127, 39, 4] }     // #7f2704
+                            { value: 813, color: [127, 39, 4] }     // #7f2704
                         ];
 
                         if (value <= stops[0].value) return `rgba(${stops[0].color.join(',')}, 1)`;
