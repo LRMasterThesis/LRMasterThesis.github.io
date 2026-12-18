@@ -891,9 +891,7 @@
                 const value = p[field];
                 return value !== null ;
             };
-            const hasData = !riverField || hasValue(riverField)  // makes segments with no index value disappear --> is true if no index is selected or the selected index has a value
-                ? hasValue(riverField)
-                : hasValue('irrigation_index') || hasValue('drinking_water_index');
+            const hasData = !riverField || hasValue(riverField); // makes segments with no index value disappear --> is true if no index is selected or the selected index has a value
             
             return {
                 color: riverColor(p),    //calls funtcion to interpolate colours
