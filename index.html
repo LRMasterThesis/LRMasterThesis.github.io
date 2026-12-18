@@ -855,7 +855,7 @@
                 console.log('GeoJSON parsed successfully');
                 
                 dataLayerRivers = L.geoJSON(geojsonData, {
-                    style: feature => ({ color: riverColor(feature.properties), weight: 2, opacity: 1 }),   //calls funtcion to interpolate colous
+                    style: riverStyle,   //calls funtcion to create segment colour
                     onEachFeature: function(feature, layer) {
                         layer.on('click', () => showSegmentStats(feature.properties));
                     }
@@ -884,13 +884,28 @@
             const t = (82 - p[riverField]) / 56;             // 0.85 -> 0 (dark blue), 0.25 -> 1 (dark red)
             return d3.interpolateTurbo(Math.min(Math.max(t, 0), 1));      //d3 funnction to interpolate colour
         }
+        
+        function riverStyle(feature) {          //function to define river colour style
+            const p = feature.properties ?? {};
+            const hasValue = field => {
+                const value = p[field];
+                return value !== null ;
+            };
+            const hasData = riverField
+                ? hasValue(riverField)
+                : hasValue('irrigation_index') || hasValue('drinking_water_index');
+            
+            return {
+                color: riverColor(p),    //calls funtcion to interpolate colours
+                weight: 2,
+                opacity: hasData ? 1 : 0
+            };
+        }
+        
         function colorRivers(f) {
             riverField = (riverField === f) ? null : f;      // erneuter Klick auf denselben Knopf = zurücksetzen
             if (dataLayerRivers) {
-                dataLayerRivers.setStyle(feature => ({
-                    color: riverColor(feature.properties),
-                    weight: 2
-                }));
+                dataLayerRivers.setStyle(riverStyle);       //calls funtcion to calculate colours for each river segment
             }
             updateLegend();
         }
